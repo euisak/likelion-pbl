@@ -1,34 +1,57 @@
-import java.util.ArrayList;
-import java.util.Scanner;
+import member.Lion;
+import member.Member;
+import member.Staff;
 
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        ArrayList<String> list = new ArrayList<>();
         Scanner sc = new Scanner(System.in);
 
-        int likelionNum;
-        do{
-            System.out.println("저장할 아기사자 수를 5이상 입력해주세요. >>");
-            likelionNum = sc.nextInt();
-            sc.nextLine();
-            if (likelionNum <5 ){
-                System.out.println("[오류] 5 이상을 입력해주세요.");
-            }
-        } while (likelionNum < 5);
+        // ── 아기사자 입력 ──────────────────────────────
+        System.out.println("===== 😺 아기사자 정보 입력 =====");
+        System.out.print("👤 이름: ");
+        String lionName = sc.nextLine();
 
-        System.out.println("아기사자 이름을 입력해주세요. >>");
-        for (int i = 0; i < likelionNum; i++) {
-            String name = sc.nextLine();
-            list.add(name);
-        }
+        System.out.print("🎓 전공: ");
+        String lionMajor = sc.nextLine();
 
-        System.out.println("아기사자 명단을 최종적으로 출력합니다.");
-        for (int i=0; i<list.size(); i++){
-            System.out.println((i+1) +". " + list.get(i));
-        }
+        System.out.print("🚀 기수: ");
+        int lionGen = Integer.parseInt(sc.nextLine().trim());
+
+        System.out.print("🖥 파트 (백엔드/프론트엔드/기획/디자인): ");
+        String lionPart = sc.nextLine();
+
+        System.out.print("🪪 학번: ");
+        String studentId = sc.nextLine();
+
+        Member lion = new Lion(lionName, lionMajor, lionGen, lionPart, studentId);
+
+        // ── 운영진 입력 ────────────────────────────────
+        System.out.println("\n===== 💡 운영진 정보 입력 =====");
+        System.out.print("👤 이름: ");
+        String staffName = sc.nextLine();
+
+        System.out.print("🎓 전공: ");
+        String staffMajor = sc.nextLine();
+
+        System.out.print("🚀 기수: ");
+        int staffGen = Integer.parseInt(sc.nextLine().trim());
+
+        System.out.print("🖥 파트 (백엔드/프론트엔드/기획/디자인): ");
+        String staffPart = sc.nextLine();
+
+        System.out.print("⭐ 직책 (대표/부대표/파트장/멘토): ");
+        String position = sc.nextLine();
+
+        Member staff = new Staff(staffName, staffMajor, staffGen, staffPart, position);
 
         sc.close();
 
+        // ── 결과 출력 ──────────────────────────────────
+        System.out.println("\n========== 📋 결과 출력 ==========");
+        lion.printInfo();
+        System.out.println();
+        staff.printInfo();
     }
 }
