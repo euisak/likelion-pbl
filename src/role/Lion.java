@@ -1,9 +1,9 @@
-package member;
+package role;
 
 import policy.LionSubmissionPolicy;
 import policy.SubmissionPolicy;
 
-public class Lion extends Member {
+public class Lion extends Role {
     private String studentId;
 
     public Lion(String name, String major, int generation, String part, String studentId) {

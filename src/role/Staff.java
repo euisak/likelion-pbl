@@ -1,9 +1,9 @@
-package member;
+package role;
 
 import policy.StaffSubmissionPolicy;
 import policy.SubmissionPolicy;
 
-public class Staff extends Member {
+public class Staff extends Role {
     private String position;
 
     public Staff(String name, String major, int generation, String part, String position) {

@@ -1,19 +1,26 @@
-package member;
+package role;
 
 import policy.SubmissionPolicy;
 
-public abstract class Member {
+public abstract class Role {
     protected String name;
     protected String major;
     protected int generation;
     protected String part;
 
-    public Member(String name, String major, int generation, String part) {
+    public Role(String name, String major, int generation, String part) {
         this.name = name;
         this.major = major;
         this.generation = generation;
         this.part = part;
     }
+
+    // ↓ 이 부분 추가
+    public String getName() { return name; }
+    public String getMajor() { return major; }
+    public int getGeneration() { return generation; }
+    public String getPart() { return part; }
+    // ↑ 여기까지
 
     protected abstract SubmissionPolicy getSubmissionPolicy();
 
