@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Profile("!manual")
@@ -29,8 +30,33 @@ public class MemoryMemberRepository implements MemberRepository {
     }
 
     @Override
+    public Optional<Role> findExactByName(String name) {
+        for (Role member : members) {
+            if (member.getName().equals(name)) {
+                return Optional.of(member);
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public List<Role> findAll() {
         return new ArrayList<>(members);
+    }
+
+    @Override
+    public void updateByName(String name, Role member) {
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).getName().equals(name)) {
+                members.set(i, member);
+                return;
+            }
+        }
+    }
+
+    @Override
+    public boolean deleteByName(String name) {
+        return members.removeIf(member -> member.getName().equals(name));
     }
 
     @Override
