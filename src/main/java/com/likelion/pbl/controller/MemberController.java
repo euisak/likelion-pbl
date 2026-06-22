@@ -1,15 +1,12 @@
 package com.likelion.pbl.controller;
 
 import com.likelion.pbl.dto.LionCreateRequest;
-import com.likelion.pbl.dto.LionResponse;
 import com.likelion.pbl.dto.LionUpdateRequest;
+import com.likelion.pbl.dto.MemberResponse;
 import com.likelion.pbl.dto.StaffCreateRequest;
-import com.likelion.pbl.dto.StaffResponse;
 import com.likelion.pbl.dto.StaffUpdateRequest;
 import com.likelion.pbl.member.MemberService;
-import com.likelion.pbl.role.Lion;
-import com.likelion.pbl.role.Role;
-import com.likelion.pbl.role.Staff;
+import com.likelion.pbl.member.domain.Member;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,82 +29,69 @@ public class MemberController {
     }
 
     @PostMapping("/lions")
-    public ResponseEntity<LionResponse> createLion(@RequestBody LionCreateRequest request) {
-        Lion lion = memberService.createLion(request);
-        if (lion == null) {
+    public ResponseEntity<MemberResponse> createLion(@RequestBody LionCreateRequest request) {
+        Member member = memberService.createLion(request);
+        if (member == null) {
             return ResponseEntity.status(409).build();
         }
-
-        return ResponseEntity.status(201).body(LionResponse.from(lion));
+        return ResponseEntity.status(201).body(MemberResponse.from(member));
     }
 
     @PostMapping("/staffs")
-    public ResponseEntity<StaffResponse> createStaff(@RequestBody StaffCreateRequest request) {
-        Staff staff = memberService.createStaff(request);
-        if (staff == null) {
+    public ResponseEntity<MemberResponse> createStaff(@RequestBody StaffCreateRequest request) {
+        Member member = memberService.createStaff(request);
+        if (member == null) {
             return ResponseEntity.status(409).build();
         }
-
-        return ResponseEntity.status(201).body(StaffResponse.from(staff));
+        return ResponseEntity.status(201).body(MemberResponse.from(member));
     }
 
     @GetMapping
-    public ResponseEntity<List<Object>> findAllMembers() {
-        List<Object> responses = memberService.findAllMembers().stream()
-                .map(this::toResponse)
+    public ResponseEntity<List<MemberResponse>> findAllMembers() {
+        List<MemberResponse> responses = memberService.findAllMembers().stream()
+                .map(MemberResponse::from)
                 .toList();
         return ResponseEntity.ok(responses);
     }
 
-    @GetMapping("/{name}")
-    public ResponseEntity<Object> findMember(@PathVariable String name) {
-        return memberService.findByExactName(name)
-                .map(member -> ResponseEntity.ok(toResponse(member)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    @GetMapping("/{id}")
+    public ResponseEntity<MemberResponse> findMember(@PathVariable Long id) {
+        Member member = memberService.findById(id);
+        if (member == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(MemberResponse.from(member));
     }
 
-    @PutMapping("/lions/{name}")
-    public ResponseEntity<LionResponse> updateLion(
-            @PathVariable String name,
+    @PutMapping("/lions/{id}")
+    public ResponseEntity<MemberResponse> updateLion(
+            @PathVariable Long id,
             @RequestBody LionUpdateRequest request
     ) {
-        Lion lion = memberService.updateLion(name, request);
-        if (lion == null) {
+        Member member = memberService.updateLion(id, request);
+        if (member == null) {
             return ResponseEntity.notFound().build();
         }
-
-        return ResponseEntity.ok(LionResponse.from(lion));
+        return ResponseEntity.ok(MemberResponse.from(member));
     }
 
-    @PutMapping("/staffs/{name}")
-    public ResponseEntity<StaffResponse> updateStaff(
-            @PathVariable String name,
+    @PutMapping("/staffs/{id}")
+    public ResponseEntity<MemberResponse> updateStaff(
+            @PathVariable Long id,
             @RequestBody StaffUpdateRequest request
     ) {
-        Staff staff = memberService.updateStaff(name, request);
-        if (staff == null) {
+        Member member = memberService.updateStaff(id, request);
+        if (member == null) {
             return ResponseEntity.notFound().build();
         }
-
-        return ResponseEntity.ok(StaffResponse.from(staff));
+        return ResponseEntity.ok(MemberResponse.from(member));
     }
 
-    @DeleteMapping("/{name}")
-    public ResponseEntity<Void> deleteMember(@PathVariable String name) {
-        if (!memberService.deleteMember(name)) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteMember(@PathVariable Long id) {
+        if (!memberService.deleteMember(id)) {
             return ResponseEntity.notFound().build();
         }
-
         return ResponseEntity.noContent().build();
-    }
-
-    private Object toResponse(Role member) {
-        if (member instanceof Lion lion) {
-            return LionResponse.from(lion);
-        }
-        if (member instanceof Staff staff) {
-            return StaffResponse.from(staff);
-        }
-        throw new IllegalArgumentException("Unknown member role: " + member.getClass().getName());
     }
 }

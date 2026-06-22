@@ -4,17 +4,13 @@ import com.likelion.pbl.dto.LionCreateRequest;
 import com.likelion.pbl.dto.LionUpdateRequest;
 import com.likelion.pbl.dto.StaffCreateRequest;
 import com.likelion.pbl.dto.StaffUpdateRequest;
-import com.likelion.pbl.role.Lion;
-import com.likelion.pbl.role.Role;
-import com.likelion.pbl.role.Staff;
-import org.springframework.context.annotation.Profile;
+import com.likelion.pbl.member.domain.Member;
+import com.likelion.pbl.member.domain.RoleType;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
-@Profile("!manual")
 public class MemberService {
     private final MemberRepository memberRepository;
 
@@ -22,96 +18,71 @@ public class MemberService {
         this.memberRepository = memberRepository;
     }
 
-    public boolean register(Role member) {
-        if (memberRepository.existsByName(member.getName())) {
+    public Member createLion(LionCreateRequest request) {
+        if (memberRepository.existsByName(request.getName())) {
+            return null;
+        }
+        Member member = new Member(
+                request.getName(),
+                request.getMajor(),
+                request.getGeneration(),
+                request.getPart(),
+                RoleType.LION,
+                request.getStudentId(),
+                null
+        );
+        return memberRepository.save(member);
+    }
+
+    public Member createStaff(StaffCreateRequest request) {
+        if (memberRepository.existsByName(request.getName())) {
+            return null;
+        }
+        Member member = new Member(
+                request.getName(),
+                request.getMajor(),
+                request.getGeneration(),
+                request.getPart(),
+                RoleType.STAFF,
+                null,
+                request.getPosition()
+        );
+        return memberRepository.save(member);
+    }
+
+    public List<Member> findAllMembers() {
+        return memberRepository.findAll();
+    }
+
+    public Member findById(Long id) {
+        return memberRepository.findById(id).orElse(null);
+    }
+
+    public Member updateLion(Long id, LionUpdateRequest request) {
+        Member member = memberRepository.findById(id).orElse(null);
+        if (member == null) {
+            return null;
+        }
+        member.updateInfo(request.getMajor(), request.getGeneration(), request.getPart());
+        member.updateStudentId(request.getStudentId());
+        return memberRepository.save(member);
+    }
+
+    public Member updateStaff(Long id, StaffUpdateRequest request) {
+        Member member = memberRepository.findById(id).orElse(null);
+        if (member == null) {
+            return null;
+        }
+        member.updateInfo(request.getMajor(), request.getGeneration(), request.getPart());
+        member.updatePosition(request.getPosition());
+        return memberRepository.save(member);
+    }
+
+    public boolean deleteMember(Long id) {
+        if (!memberRepository.existsById(id)) {
             return false;
         }
-
-        memberRepository.save(member);
+        memberRepository.deleteById(id);
         return true;
-    }
-
-    public Lion createLion(LionCreateRequest request) {
-        if (memberRepository.existsByName(request.getName())) {
-            return null;
-        }
-
-        Lion lion = new Lion(
-                request.getName(),
-                request.getMajor(),
-                request.getGeneration(),
-                request.getPart(),
-                request.getStudentId()
-        );
-        memberRepository.save(lion);
-        return lion;
-    }
-
-    public Staff createStaff(StaffCreateRequest request) {
-        if (memberRepository.existsByName(request.getName())) {
-            return null;
-        }
-
-        Staff staff = new Staff(
-                request.getName(),
-                request.getMajor(),
-                request.getGeneration(),
-                request.getPart(),
-                request.getPosition()
-        );
-        memberRepository.save(staff);
-        return staff;
-    }
-
-    public Optional<Role> findByExactName(String name) {
-        return memberRepository.findExactByName(name);
-    }
-
-    public Lion updateLion(String name, LionUpdateRequest request) {
-        if (!memberRepository.existsByName(name)) {
-            return null;
-        }
-
-        Lion lion = new Lion(
-                name,
-                request.getMajor(),
-                request.getGeneration(),
-                request.getPart(),
-                request.getStudentId()
-        );
-        memberRepository.updateByName(name, lion);
-        return lion;
-    }
-
-    public Staff updateStaff(String name, StaffUpdateRequest request) {
-        if (!memberRepository.existsByName(name)) {
-            return null;
-        }
-
-        Staff staff = new Staff(
-                name,
-                request.getMajor(),
-                request.getGeneration(),
-                request.getPart(),
-                request.getPosition()
-        );
-        memberRepository.updateByName(name, staff);
-        return staff;
-    }
-
-    public boolean deleteMember(String name) {
-        return memberRepository.deleteByName(name);
-    }
-
-    public boolean isDuplicateName(String name) {
-        return memberRepository.existsByName(name);
-    }
-
-    public List<Role> searchByName(String name) {
-        return memberRepository.findByName(name);
-    }
-
-    public List<Role> findAllMembers() {
-        return memberRepository.findAll();
     }
 }
