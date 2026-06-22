@@ -1,6 +1,8 @@
 package com.likelion.pbl.dto;
 
 public class StaffCreateRequest {
+    public StaffCreateRequest() {}
+
     private String name;
     private String major;
     private int generation;

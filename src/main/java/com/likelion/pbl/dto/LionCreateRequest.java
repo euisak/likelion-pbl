@@ -1,6 +1,8 @@
 package com.likelion.pbl.dto;
 
 public class LionCreateRequest {
+    public LionCreateRequest() {}
+
     private String name;
     private String major;
     private int generation;

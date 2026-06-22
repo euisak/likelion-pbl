@@ -1,6 +1,8 @@
 package com.likelion.pbl.dto;
 
 public class LionUpdateRequest {
+    public LionUpdateRequest() {}
+
     private String major;
     private int generation;
     private String part;
