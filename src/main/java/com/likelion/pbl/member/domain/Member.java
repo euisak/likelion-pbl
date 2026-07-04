@@ -1,5 +1,6 @@
 package com.likelion.pbl.member.domain;
 
+import com.likelion.pbl.assignment.domain.Assignment;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -7,6 +8,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Member {
@@ -28,6 +32,9 @@ public class Member {
     private String studentId;
 
     private String position;
+
+    @OneToMany(mappedBy = "member")
+    private List<Assignment> assignments = new ArrayList<>();
 
     protected Member() {}
 

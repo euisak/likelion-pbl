@@ -7,10 +7,12 @@ import com.likelion.pbl.dto.StaffUpdateRequest;
 import com.likelion.pbl.member.domain.Member;
 import com.likelion.pbl.member.domain.RoleType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class MemberService {
     private final MemberRepository memberRepository;
 
@@ -18,6 +20,7 @@ public class MemberService {
         this.memberRepository = memberRepository;
     }
 
+    @Transactional
     public Member createLion(LionCreateRequest request) {
         if (memberRepository.existsByName(request.getName())) {
             return null;
@@ -34,6 +37,7 @@ public class MemberService {
         return memberRepository.save(member);
     }
 
+    @Transactional
     public Member createStaff(StaffCreateRequest request) {
         if (memberRepository.existsByName(request.getName())) {
             return null;
@@ -58,6 +62,7 @@ public class MemberService {
         return memberRepository.findById(id).orElse(null);
     }
 
+    @Transactional
     public Member updateLion(Long id, LionUpdateRequest request) {
         Member member = memberRepository.findById(id).orElse(null);
         if (member == null) {
@@ -68,6 +73,7 @@ public class MemberService {
         return memberRepository.save(member);
     }
 
+    @Transactional
     public Member updateStaff(Long id, StaffUpdateRequest request) {
         Member member = memberRepository.findById(id).orElse(null);
         if (member == null) {
@@ -78,6 +84,7 @@ public class MemberService {
         return memberRepository.save(member);
     }
 
+    @Transactional
     public boolean deleteMember(Long id) {
         if (!memberRepository.existsById(id)) {
             return false;
